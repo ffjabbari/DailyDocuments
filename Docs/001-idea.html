@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>001 · The idea and architecture</title>
+<link rel="stylesheet" href="cards.css">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head><body>
+<nav class="topnav"><a class="back" href="index.html">← All cards</a><span class="title">001 · The idea and architecture</span></nav>
+<div class="hero"><div class="label">Card 001 · Idea · Dec 27, 2026</div><h1>DailyDocuments: documents with a writing partner</h1>
+<p>Everything Google Docs does (rich documents, comments, suggestions, versions, sharing, templates, export), plus an agent that drafts from notes and meetings, edits on request, checks facts against sources, summarizes and answers questions about documents, by voice or text.</p></div>
+<div class="layout"><aside class="toc"><h4>On this page</h4>
+<a href="#one">The idea in one minute</a><a href="#google">What Google Docs does today</a><a href="#superset">What we add: the agentic superset</a><a href="#talk">Voice and text</a><a href="#agents">The agents</a><a href="#arch">Architecture on AWS</a><a href="#flow">Drafting from notes and a meeting</a><a href="#data">What it stores</a><a href="#daily">DailyTaskable: its daily tasks</a><a href="#connect">How it connects to the other Daily apps</a><a href="#google-sync">Living next to Google Docs</a><a href="#decide">Decisions to make</a><a href="#next">Next steps</a></aside>
+<main class="main">
+<div class="section" id="one"><div class="sh"><h2>The idea in one minute</h2></div>
+<div class="say"><b>Fred's idea</b>DailyDocuments is a superset of what Google Docs does, but an agentic AI version that supports both voice and text, DailyTaskable and connected to the other Daily apps.</div>
+<div class="card"><ul><li>Say "draft a one-page proposal for Bill from my notes and last meeting" and get a first draft with its sources linked.</li><li>Ask for changes in plain words: "make the second section shorter and friendlier"; every change is a tracked suggestion Fred accepts or rejects.</li><li>Agendas and minutes are created for meetings automatically, in the same format every time.</li><li>The morning tile shows documents waiting for Fred's review and comments that need an answer.</li></ul></div>
+</div>
+
+<div class="section" id="google"><div class="sh"><h2>What Google Docs does today</h2></div>
+<div class="card flush"><table>
+<tr><th>Area</th><th>What Google Docs does</th></tr>
+<tr><td><b>Writing</b></td><td>Rich text: headings, lists, tables, images, links, page setup, outline, word count</td></tr>
+<tr><td><b>Together</b></td><td>Real-time co-editing, comments, mentions, suggestions mode, assign comments</td></tr>
+<tr><td><b>History</b></td><td>Version history, named versions, restore</td></tr>
+<tr><td><b>Smart parts</b></td><td>Smart chips (people, dates, files), templates, building blocks (meeting notes, drafts), voice typing</td></tr>
+<tr><td><b>AI</b></td><td>Gemini in Docs: help me write, summarize, rewrite</td></tr>
+<tr><td><b>Files</b></td><td>Sharing and permissions, offline, export to PDF, Word, Markdown, web page; storage in Drive</td></tr>
+</table></div>
+<div class="note">From the public product. Everything here is in version 1's scope to match, unless card 002 says Later.</div>
+</div>
+
+<div class="section" id="superset"><div class="sh"><h2>What we add: the agentic superset</h2></div>
+<div class="card flush"><table>
+<tr><th>Capability</th><th>What the agent does</th></tr>
+<tr><td><b>Draft from your own material</b></td><td>Builds a draft from chosen notes, meetings and documents, with a citation for every borrowed fact</td></tr>
+<tr><td><b>Edit by instruction</b></td><td>Rewrites, shortens, restructures or changes tone as tracked suggestions, never silently</td></tr>
+<tr><td><b>Fact and source check</b></td><td>Flags sentences that don't match their sources, and numbers that changed since the source</td></tr>
+<tr><td><b>Ask the document</b></td><td>Questions about one document or all of them, answered with citations</td></tr>
+<tr><td><b>Living templates</b></td><td>Agenda, minutes, proposal and status templates the agent fills in</td></tr>
+<tr><td><b>Review helper</b></td><td>Summarizes what changed since Fred last read it and which comments need him</td></tr>
+<tr><td><b>Dictate and edit by voice</b></td><td>Speak paragraphs, then "replace the last sentence with..."</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="talk"><div class="sh"><h2>Voice and text</h2></div>
+<div class="card"><ul><li>"Draft the minutes for this morning's meeting."</li><li>"Summarize this document in five bullets."</li><li>"Make the introduction shorter."</li><li>"What changed since I last opened it?"</li><li>"Read me the comments that need me."</li></ul></div>
+<div class="note">Every action works by voice or text, through the same agent and the same checks. Voice uses Amazon Transcribe and Polly; no audio is kept unless the app's purpose is to keep it (card 002 says where).</div>
+</div>
+
+<div class="section" id="agents"><div class="sh"><h2>The agents</h2></div>
+<div class="card flush"><table>
+<tr><th>Agent</th><th>Job</th><th>Acts on its own?</th></tr>
+<tr><td><b>Documents agent (LangGraph)</b></td><td>Drafts, edits as suggestions, answers questions, checks facts</td><td>Writes drafts and suggestions; Fred accepts changes; asks before sharing</td></tr>
+<tr><td><b>Reviewer (daily task)</b></td><td>Morning: documents waiting, comments for Fred, stale drafts</td><td>Read only</td></tr>
+<tr><td><b>Scribe</b></td><td>Creates agendas and minutes for DailyMeetings and DailyCalendar</td><td>Creates new documents; shares only with Fred's yes</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="arch"><div class="sh"><h2>Architecture on AWS</h2></div>
+<div class="diagram"><h4>DailyDocuments on AWS (us-east-1, work2)</h4><div class="mermaid">
+flowchart LR
+    F(("Fred&lt;br/&gt;browser or phone")):::user --> CF["CloudFront&lt;br/&gt;React editor"]:::svc
+    F -. "voice" .-> TR["Transcribe&lt;br/&gt;and Polly"]:::ai
+    CF --> API["API Gateway&lt;br/&gt;Cognito sign-in"]:::gov
+    CF <-. "live edits" .-> WS["API Gateway&lt;br/&gt;WebSocket"]:::svc
+    API --> AG["Documents agent&lt;br/&gt;LangGraph on Lambda"]:::core
+    API --> APP["Documents API&lt;br/&gt;Lambda"]:::core
+    WS --> APP
+    AG --> POL{"Policy check"}:::gov --> TOOLS["MCP tools&lt;br/&gt;read, suggest,&lt;br/&gt;comment, export"]:::svc
+    TOOLS --> S3[("S3&lt;br/&gt;documents and versions")]:::data
+    TOOLS --> DDB[("DynamoDB&lt;br/&gt;metadata, comments,&lt;br/&gt;sharing")]:::data
+    TOOLS --> VEC[("S3 Vectors&lt;br/&gt;document search")]:::data
+    AG --> BR["Bedrock"]:::ai
+    APP -- "events" --> BUS["daily-suite bus"]:::svc
+    AG -- "A2A" --> OTHER["Other Daily agents"]:::ext
+    DT["dailytask-dailydocuments-&lt;br/&gt;review"]:::core --> DDB
+    classDef user fill:#ffffff,stroke:#0073cf,stroke-width:2px,color:#0c2340
+    classDef core fill:#0c2340,stroke:#e8a020,stroke-width:2px,color:#ffffff
+    classDef gov fill:#0f3460,stroke:#0073cf,stroke-width:1.5px,color:#ffffff
+    classDef svc fill:#e8eef7,stroke:#0f3460,stroke-width:1.5px,color:#0c2340
+    classDef data fill:#fff7e6,stroke:#e8a020,stroke-width:2px,color:#0c2340
+    classDef ai fill:#fff7e6,stroke:#e8a020,stroke-width:2px,color:#0c2340
+    classDef ext fill:#e8eef7,stroke:#0f3460,stroke-width:1.5px,color:#0c2340
+</div></div>
+<div class="card flush"><table>
+<tr><th>Part</th><th>Service</th><th>Why</th></tr>
+<tr><td><b>Editor</b></td><td>React with an open-source rich text editor (for example Tiptap on ProseMirror) and a shared editing model (Yjs)</td><td>Proven building blocks for co-editing</td></tr>
+<tr><td><b>Live editing</b></td><td>API Gateway WebSocket and Lambda relaying edits; the document saved to S3</td><td>Per use; co-editing only when someone else joins</td></tr>
+<tr><td><b>Documents</b></td><td>S3, one object per version, versioning on</td><td>Cheap history and restore</td></tr>
+<tr><td><b>Metadata</b></td><td>DynamoDB: title, owner, sharing, comments, suggestions</td><td>Fast lists and permission checks</td></tr>
+<tr><td><b>Search</b></td><td>S3 Vectors with Titan embeddings</td><td>Ask across all documents</td></tr>
+<tr><td><b>Export</b></td><td>Markdown, PDF and Word from a Lambda</td><td>Leave any time</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="flow"><div class="sh"><h2>Drafting from notes and a meeting</h2></div>
+<div class="diagram"><h4>Drafting from notes and a meeting</h4><div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant F as Fred
+    participant A as Documents agent
+    participant N as DailyNotes agent
+    participant M as DailyMeetings agent
+    participant B as Bedrock
+    participant S as Document store
+    F->>A: draft a one-page proposal for Bill from my notes and last meeting
+    A->>N: A2A, notes labeled SBA
+    A->>M: A2A, summary and decisions of the last meeting with Bill
+    A->>B: write the draft from these sources and cite them
+    B-->>A: draft with citations
+    A->>A: check every cited fact appears in its source
+    A->>S: save as a new document, version 1
+    A-->>F: draft ready, 3 claims need your check
+</div></div>
+</div>
+
+<div class="section" id="data"><div class="sh"><h2>What it stores</h2></div>
+<div class="card flush"><table>
+<tr><th>Thing</th><th>What it holds</th></tr>
+<tr><td><b>Document</b></td><td>Title, owner, folder, created, updated, current version, sharing</td></tr>
+<tr><td><b>Version</b></td><td>Content (editor JSON and Markdown) in S3, author, time, name</td></tr>
+<tr><td><b>Comment</b></td><td>Anchor in the text, author, text, replies, resolved</td></tr>
+<tr><td><b>Suggestion</b></td><td>Proposed change, who or which agent made it, accepted or rejected</td></tr>
+<tr><td><b>Template</b></td><td>Agenda, minutes, proposal, status: structure and agent instructions</td></tr>
+<tr><td><b>Citation</b></td><td>Sentence, source item (note, meeting, document), match result</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="daily"><div class="sh"><h2>DailyTaskable: its daily tasks</h2></div>
+<div class="card flush"><table>
+<tr><th>Task</th><th>What the Daily Tasks tile shows</th><th>When</th></tr>
+<tr><td><b>review</b></td><td>Documents waiting for Fred, comments that mention him, drafts from yesterday</td><td>mac-login, daily</td></tr>
+</table></div>
+<div class="note">Each task is a Lambda in this repo, tagged and listed in the DailyTasks registry with the <code>dailytaskable</code> module (standard <code>dailytask/1</code>). No change to DailyTasks is needed.</div>
+</div>
+
+<div class="section" id="connect"><div class="sh"><h2>How it connects to the other Daily apps</h2></div>
+<div class="card flush"><table>
+<tr><th>App</th><th>Connection</th></tr>
+<tr><td><b>DailyTasks</b></td><td>One daily task (above)</td></tr>
+<tr><td><b>DailyMeetings</b></td><td>Agendas before, minutes after, with decisions and action items</td></tr>
+<tr><td><b>DailyCalendar</b></td><td>Agenda linked on the event; review time can be booked</td></tr>
+<tr><td><b>DailyNotes</b></td><td>Notes become documents; review requests become to-dos</td></tr>
+</table></div>
+<div class="note">Card 003 has the whole suite.</div>
+</div>
+
+<div class="section" id="google-sync"><div class="sh"><h2>Living next to Google Docs</h2></div>
+<div class="card"><ul><li>Google Docs and Drive have public APIs: import a Google Doc (as Word or HTML) and export back.</li><li>Version 1 imports and exports; live two-way editing with Google Docs is not planned.</li><li>Export to Word and PDF keeps documents usable by anyone.</li></ul></div>
+</div>
+
+<div class="section" id="decide"><div class="sh"><h2>Decisions to make</h2></div>
+<div class="card flush"><table>
+<tr><th>Question</th><th>Options</th><th>My lean, for discussion</th></tr>
+<tr><td><b>Co-editing with others in version 1</b></td><td>Single user; or real-time co-editing</td><td>Single user first; co-editing later (it is most of the work)</td></tr>
+<tr><td><b>Editor</b></td><td>Build on Tiptap and Yjs; or a simpler Markdown editor</td><td>Tiptap and Yjs: closest to Docs, open source</td></tr>
+<tr><td><b>Storage</b></td><td>Own S3; or keep files in Google Drive</td><td>Own S3, with import and export</td></tr>
+<tr><td><b>Sheets and slides</b></td><td>In scope; or other repos later</td><td>Other repos later (DailySheets, DailySlides) if wanted</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="next"><div class="sh"><h2>Next steps</h2></div>
+<div class="card"><ol><li>Fred picks Keep, Later or Decide for each use case in card 002.</li><li>A spike on the editor and suggestions mode, then requirements and data model; third in the suite build order.</li></ol></div>
+</div>
+
+</main></div>
+<script src="cards.js"></script>
+</body></html>

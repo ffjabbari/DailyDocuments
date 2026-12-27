@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>002 · Use cases</title>
+<link rel="stylesheet" href="cards.css">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head><body>
+<nav class="topnav"><a class="back" href="index.html">← All cards</a><span class="title">002 · Use cases</span></nav>
+<div class="hero"><div class="label">Card 002 · Design · Dec 27, 2026</div><h1>DailyDocuments: use cases</h1>
+<p>Everything DailyDocuments should do, what Google Docs already does, and a proposal for what version 1 keeps.</p></div>
+<div class="layout"><aside class="toc"><h4>On this page</h4>
+<a href="#how">How to read this</a><a href="#write">Writing</a><a href="#together">Working together</a><a href="#agent">The agent</a><a href="#files">Files and connections</a><a href="#seq">Editing by instruction, as suggestions</a></aside>
+<main class="main">
+<div class="section" id="how"><div class="sh"><h2>How to read this</h2></div>
+<div class="card"><ul><li>Google has it? says whether Google Docs does this today (Yes, Partly or No). No means it is part of the agentic superset.</li><li>Version 1 is my proposal for what to build first: Keep, Later, or Decide (Fred chooses).</li><li>Proposed now: 12 of 21 use cases kept for version 1.</li><li>IDs are stable so requirements and tests can trace to them.</li></ul></div>
+</div>
+
+<div class="section" id="write"><div class="sh"><h2>Writing</h2></div>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Use case</th><th>What happens</th><th>Google has it?</th><th>Version 1</th></tr>
+<tr><td><b>UC-D01</b></td><td>Create and edit a document</td><td>Rich text: headings, lists, tables, links, images</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D02</b></td><td>Templates</td><td>Agenda, minutes, proposal, status</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D03</b></td><td>Voice typing</td><td>Dictate into the document</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D04</b></td><td>Outline and word count</td><td>As in Docs</td><td>Yes</td><td><span class="pill open">Later</span></td></tr>
+<tr><td><b>UC-D05</b></td><td>Smart chips</td><td>People, dates, links to other Daily items</td><td>Yes</td><td><span class="pill open">Later</span></td></tr>
+</table></div>
+</div>
+
+<div class="section" id="together"><div class="sh"><h2>Working together</h2></div>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Use case</th><th>What happens</th><th>Google has it?</th><th>Version 1</th></tr>
+<tr><td><b>UC-D06</b></td><td>Comments</td><td>On a passage, with replies and resolve</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D07</b></td><td>Suggestions mode</td><td>Tracked changes, accept or reject</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D08</b></td><td>Real-time co-editing</td><td>Several people at once</td><td>Yes</td><td><span class="pill open">Later</span></td></tr>
+<tr><td><b>UC-D09</b></td><td>Share with permissions</td><td>View, comment, edit; links</td><td>Yes</td><td><span class="pill open">Later</span></td></tr>
+<tr><td><b>UC-D10</b></td><td>Version history</td><td>Named versions, restore</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+</table></div>
+</div>
+
+<div class="section" id="agent"><div class="sh"><h2>The agent</h2></div>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Use case</th><th>What happens</th><th>Google has it?</th><th>Version 1</th></tr>
+<tr><td><b>UC-D11</b></td><td>Draft from my material</td><td>From notes, meetings and documents, with citations</td><td>Partly</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D12</b></td><td>Edit by instruction</td><td>As tracked suggestions</td><td>Partly</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D13</b></td><td>Fact and source check</td><td>Flags sentences that don't match their sources</td><td>No</td><td><span class="pill open">Later</span></td></tr>
+<tr><td><b>UC-D14</b></td><td>Ask the document or all documents</td><td>Answers with citations</td><td>Partly</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D15</b></td><td>What changed since I last read it</td><td>Summary of changes and comments for Fred</td><td>No</td><td><span class="pill open">Later</span></td></tr>
+<tr><td><b>UC-D16</b></td><td>Edit by voice</td><td>"Replace the last sentence with..."</td><td>No</td><td><span class="pill open">Later</span></td></tr>
+</table></div>
+</div>
+
+<div class="section" id="files"><div class="sh"><h2>Files and connections</h2></div>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Use case</th><th>What happens</th><th>Google has it?</th><th>Version 1</th></tr>
+<tr><td><b>UC-D17</b></td><td>Export</td><td>PDF, Word, Markdown</td><td>Yes</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D18</b></td><td>Import a Google Doc or Word file</td><td>Converted into a DailyDocuments document</td><td>No</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D19</b></td><td>Agenda and minutes for meetings</td><td>Created by the scribe for DailyMeetings</td><td>Partly</td><td><span class="pill open">Later</span></td></tr>
+<tr><td><b>UC-D20</b></td><td>Morning review tile</td><td>Documents and comments waiting for Fred</td><td>No</td><td><span class="pill lean">Keep</span></td></tr>
+<tr><td><b>UC-D21</b></td><td>Offline</td><td>Edit without a connection, sync later</td><td>Yes</td><td><span class="pill open">Later</span></td></tr>
+</table></div>
+</div>
+
+<div class="section" id="seq"><div class="sh"><h2>Editing by instruction, as suggestions</h2></div>
+<div class="diagram"><h4>Editing by instruction, as suggestions</h4><div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant F as Fred
+    participant A as Documents agent
+    participant B as Bedrock
+    participant S as Document store
+    F->>A: make the introduction shorter and friendlier
+    A->>S: read the introduction
+    A->>B: rewrite it, same facts, half the length
+    B-->>A: new text
+    A->>A: never-change check, names, numbers, dates
+    A->>S: save as a tracked suggestion by the agent
+    A-->>F: suggestion ready, accept or reject
+</div></div>
+</div>
+
+</main></div>
+<script src="cards.js"></script>
+</body></html>

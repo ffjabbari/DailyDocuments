@@ -8,11 +8,11 @@
 <div class="hero"><div class="label">Card 001 · Idea · Dec 27, 2026</div><h1>DailyDocuments: documents with a writing partner</h1>
 <p>Everything Google Docs does (rich documents, comments, suggestions, versions, sharing, templates, export), plus an agent that drafts from notes and meetings, edits on request, checks facts against sources, summarizes and answers questions about documents, by voice or text.</p></div>
 <div class="layout"><aside class="toc"><h4>On this page</h4>
-<a href="#one">The idea in one minute</a><a href="#google">What Google Docs does today</a><a href="#superset">What we add: the agentic superset</a><a href="#talk">Voice and text</a><a href="#agents">The agents</a><a href="#arch">Architecture on AWS</a><a href="#flow">Drafting from notes and a meeting</a><a href="#data">What it stores</a><a href="#daily">DailyTaskable: its daily tasks</a><a href="#connect">How it connects to the other Daily apps</a><a href="#google-sync">Living next to Google Docs</a><a href="#decide">Decisions to make</a><a href="#next">Next steps</a></aside>
+<a href="#one">The idea in one minute</a><a href="#google">What Google Docs does today</a><a href="#superset">What we add: the agentic superset</a><a href="#v1">Version 1: wrap first</a><a href="#talk">Voice and text</a><a href="#agents">The agents</a><a href="#arch">Architecture on AWS</a><a href="#flow">Drafting from notes and a meeting</a><a href="#data">What it stores</a><a href="#daily">DailyTaskable: its daily tasks</a><a href="#connect">How it connects to the other Daily apps</a><a href="#google-sync">Living next to Google Docs</a><a href="#decide">Decisions to make</a><a href="#next">Next steps</a></aside>
 <main class="main">
 <div class="section" id="one"><div class="sh"><h2>The idea in one minute</h2></div>
 <div class="say"><b>Fred's idea</b>DailyDocuments is a superset of what Google Docs does, but an agentic AI version that supports both voice and text, DailyTaskable and connected to the other Daily apps.</div>
-<div class="card"><ul><li>Say "draft a one-page proposal for Bill from my notes and last meeting" and get a first draft with its sources linked.</li><li>Ask for changes in plain words: "make the second section shorter and friendlier"; every change is a tracked suggestion Fred accepts or rejects.</li><li>Agendas and minutes are created for meetings automatically, in the same format every time.</li><li>The morning tile shows documents waiting for Fred's review and comments that need an answer.</li></ul></div>
+<div class="card"><ul><li>Say "draft a one-page proposal for Bill from my notes and last meeting" and get a first draft with its sources linked.</li><li>Ask for changes in plain words: "make the second section shorter and friendlier"; the change is proposed for Fred to accept, never made silently.</li><li>Agendas and minutes are created for meetings automatically, in the same format every time.</li><li>The morning tile shows documents waiting for Fred's review and comments that need an answer.</li></ul></div>
 </div>
 
 <div class="section" id="google"><div class="sh"><h2>What Google Docs does today</h2></div>
@@ -32,13 +32,18 @@
 <div class="card flush"><table>
 <tr><th>Capability</th><th>What the agent does</th></tr>
 <tr><td><b>Draft from your own material</b></td><td>Builds a draft from chosen notes, meetings and documents, with a citation for every borrowed fact</td></tr>
-<tr><td><b>Edit by instruction</b></td><td>Rewrites, shortens, restructures or changes tone as tracked suggestions, never silently</td></tr>
+<tr><td><b>Edit by instruction</b></td><td>Rewrites, shortens, restructures or changes tone, never silently: as a comment with the proposed text or a copy to compare (Wrap), tracked suggestions with our own editor (Own, later)</td></tr>
 <tr><td><b>Fact and source check</b></td><td>Flags sentences that don't match their sources, and numbers that changed since the source</td></tr>
 <tr><td><b>Ask the document</b></td><td>Questions about one document or all of them, answered with citations</td></tr>
 <tr><td><b>Living templates</b></td><td>Agenda, minutes, proposal and status templates the agent fills in</td></tr>
 <tr><td><b>Review helper</b></td><td>Summarizes what changed since Fred last read it and which comments need him</td></tr>
 <tr><td><b>Dictate and edit by voice</b></td><td>Speak paragraphs, then "replace the last sentence with..."</td></tr>
 </table></div>
+</div>
+
+<div class="section" id="v1"><div class="sh"><h2>Version 1: wrap first</h2></div>
+<div class="card"><ul><li>Wrap: documents stay in Google Docs (Word in P2). Version 1 has no editor of its own; Fred edits in Google Docs as today.</li><li>DailyDocuments holds links, an index for search and questions, templates, citations and the events (IU-10 to IU-17).</li><li>Own on top: drafts from your own notes and meetings, edits by instruction, fact checks, agendas and minutes, the review tile.</li><li>Agent edits in Wrap mode: Google's Docs API can't create tracked suggestions, so the agent adds its change as a comment with the proposed text, or writes into a copy for Fred to compare.</li><li>Own later by configuration: an editor of our own (Tiptap and Yjs) with real tracked suggestions, only if it proves better.</li></ul></div>
+<div class="note">Wrap: Google or Microsoft does it and we connect. Own: we do it. Each feature's mode is a setting (card 003), so a function can move from Wrap to Own later.</div>
 </div>
 
 <div class="section" id="talk"><div class="sh"><h2>Voice and text</h2></div>
@@ -49,7 +54,7 @@
 <div class="section" id="agents"><div class="sh"><h2>The agents</h2></div>
 <div class="card flush"><table>
 <tr><th>Agent</th><th>Job</th><th>Acts on its own?</th></tr>
-<tr><td><b>Documents agent (LangGraph)</b></td><td>Drafts, edits as suggestions, answers questions, checks facts</td><td>Writes drafts and suggestions; Fred accepts changes; asks before sharing</td></tr>
+<tr><td><b>Documents agent (LangGraph)</b></td><td>Drafts, proposes edits, answers questions, checks facts</td><td>Writes drafts and proposals; Fred accepts changes; asks before sharing</td></tr>
 <tr><td><b>Reviewer (daily task)</b></td><td>Morning: documents waiting, comments for Fred, stale drafts</td><td>Read only</td></tr>
 <tr><td><b>Scribe</b></td><td>Creates agendas and minutes for DailyMeetings and DailyCalendar</td><td>Creates new documents; shares only with Fred's yes</td></tr>
 </table></div>
@@ -83,9 +88,9 @@ flowchart LR
 </div></div>
 <div class="card flush"><table>
 <tr><th>Part</th><th>Service</th><th>Why</th></tr>
-<tr><td><b>Editor</b></td><td>React with an open-source rich text editor (for example Tiptap on ProseMirror) and a shared editing model (Yjs)</td><td>Proven building blocks for co-editing</td></tr>
-<tr><td><b>Live editing</b></td><td>API Gateway WebSocket and Lambda relaying edits; the document saved to S3</td><td>Per use; co-editing only when someone else joins</td></tr>
-<tr><td><b>Documents</b></td><td>S3, one object per version, versioning on</td><td>Cheap history and restore</td></tr>
+<tr><td><b>Editor</b></td><td>Version 1: Google Docs itself (Wrap). Later, by configuration: our own editor (Tiptap and Yjs) if it proves better</td><td>Use what works</td></tr>
+<tr><td><b>Live editing</b></td><td>Google Docs in version 1; API Gateway WebSocket with our own editor later</td><td>Nothing to build at first</td></tr>
+<tr><td><b>Documents</b></td><td>In Google Docs (Wrap); DailyDocuments keeps links, versions it has seen, templates and citations in S3</td><td>Fred keeps using Docs</td></tr>
 <tr><td><b>Metadata</b></td><td>DynamoDB: title, owner, sharing, comments, suggestions</td><td>Fast lists and permission checks</td></tr>
 <tr><td><b>Search</b></td><td>S3 Vectors with Titan embeddings</td><td>Ask across all documents</td></tr>
 <tr><td><b>Export</b></td><td>Markdown, PDF and Word from a Lambda</td><td>Leave any time</td></tr>
@@ -152,8 +157,8 @@ sequenceDiagram
 <div class="card flush"><table>
 <tr><th>Question</th><th>Options</th><th>My lean, for discussion</th></tr>
 <tr><td><b>Co-editing with others in version 1</b></td><td>Single user; or real-time co-editing</td><td>Single user first; co-editing later (it is most of the work)</td></tr>
-<tr><td><b>Editor</b></td><td>Build on Tiptap and Yjs; or a simpler Markdown editor</td><td>Tiptap and Yjs: closest to Docs, open source</td></tr>
-<tr><td><b>Storage</b></td><td>Own S3; or keep files in Google Drive</td><td>Own S3, with import and export</td></tr>
+<tr><td><b>Editor</b></td><td>Google Docs (Wrap); or our own (Own)</td><td>Decided (Dec 27, 2026): Wrap first, Google Docs; our own editor later only if better</td></tr>
+<tr><td><b>Storage</b></td><td>Own S3; or keep files in Google Drive</td><td>Decided: documents stay in Google Drive; DailyDocuments keeps links and an index</td></tr>
 <tr><td><b>Sheets and slides</b></td><td>In scope; or other repos later</td><td>Other repos later (DailySheets, DailySlides) if wanted</td></tr>
 </table></div>
 </div>

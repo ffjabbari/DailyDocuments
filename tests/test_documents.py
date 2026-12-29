@@ -299,3 +299,31 @@ def test_templates_and_agent_guards():
     with pytest.raises(ValueError):
         agent.draft("  ", [], None)
     assert agent.summarize("t", "", None)["bullets"] == []
+
+
+def test_identifying_numbers_are_never_stored(world):
+    from dailydocuments.redact import redact
+    t = "SSN 123-45-6789, ssn 123 45 6789, EIN 12-3456789, card 4111 1111 1111 1111, routing 021000021, acct 000123456789012."
+    out = redact(t)
+    assert not any(n in out for n in ("6789", "3456789", "1111", "021000021", "456789012")) and out.count("[number removed]") == 6
+    assert "123456789" not in redact("Date,Account,Amount\n2026-01-02,123456789,45.10", cells=True)
+    assert "45.10" in redact("Date,Account,Amount\n2026-01-02,123456789,45.10", cells=True)
+    keep = "Total $1,234,567.89 on 2026-12-28, phone 314-370-3779, invoice 12345, 85% of 50"
+    assert redact(keep) == keep
+    world["fg"].texts["pdf0000000b"] = "Taxpayer 123-45-6789 owes nothing."
+    sync(world["ix"], world["ctx"].google(), clock=lambda: MON)
+    assert "6789" not in json.dumps(list(world["ix"].table.items.values()), default=str)
+
+
+def test_a_file_that_times_out_does_not_stop_the_listing(world):
+    real = world["fg"].__call__
+    def slow(method, url, headers=None, body=None, timeout=25):
+        if "pdf0000000b/copy" in url:
+            raise TimeoutError("The read operation timed out")
+        return real(method, url, headers, body, timeout)
+    g = google.Google("cid", "csecret", "rt", call=slow)
+    with pytest.raises(TimeoutError):
+        g.text("pdf0000000b", "pdf")  # the injected call raises; the real http() turns timeouts into a 599 error
+    out = sync(world["ix"], g, clock=lambda: MON)
+    assert out["complete"] and out["indexed"] == 3 and world["ix"].last_sync() == "2026-12-28T15:00:00Z"
+    assert google.http("GET", "https://10.255.255.1/", timeout=1)[0] == 599

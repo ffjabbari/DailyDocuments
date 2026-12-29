@@ -4,6 +4,7 @@ creates new files, adds comments and makes copies.
 """
 from __future__ import annotations
 import json
+from dailydocuments.redact import redact
 import secrets
 import time
 import urllib.error
@@ -35,6 +36,8 @@ def http(method: str, url: str, headers: dict | None = None, body: bytes | None 
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
+    except (TimeoutError, urllib.error.URLError, OSError):  # a slow or dropped call is an error like any other, not a crash
+        return 599, b'{"error": {"message": "Google did not answer in time"}}'
 
 
 def auth_url(client_id: str, redirect_uri: str, state: str) -> str:
@@ -112,9 +115,9 @@ class Google:
     def text(self, file_id: str, kind: str, limit: int = 20_000) -> str:
         """Plain text of a file. PDFs and Office files go through a converted copy that is deleted right after."""
         if kind == "doc":
-            return self.req("GET", f"{DRIVE}/files/{file_id}/export?mimeType=text/plain", raw=True).decode(errors="replace")[:limit]
+            return redact(self.req("GET", f"{DRIVE}/files/{file_id}/export?mimeType=text/plain", raw=True).decode(errors="replace")[:limit])
         if kind == "sheet":
-            return self.req("GET", f"{DRIVE}/files/{file_id}/export?mimeType=text/csv", raw=True).decode(errors="replace")[:limit]
+            return redact(self.req("GET", f"{DRIVE}/files/{file_id}/export?mimeType=text/csv", raw=True).decode(errors="replace")[:limit], cells=True)
         if kind not in CONVERT:
             return ""
         tmp = self.req("POST", f"{DRIVE}/files/{file_id}/copy?fields=id", {"name": f"dailydocuments-temp-{secrets.token_hex(3)}", "mimeType": CONVERT[kind]})

@@ -230,7 +230,7 @@ def summary(ix: Index, clock=None) -> dict:
 
 
 # ---------- Sync: Drive to the index ----------
-def sync(ix: Index, g: Google, clock=None, full: bool = False, time_left=None, limit: int = 200) -> dict:
+def sync(ix: Index, g: Google, clock=None, full: bool = False, time_left=None, limit: int = 5000) -> dict:
     """Index files changed since the last sync, oldest first, so a run cut short resumes where it stopped. full=True also drops trashed files."""
     started = now_iso(clock)
     since = ix.last_sync() or None
@@ -242,14 +242,16 @@ def sync(ix: Index, g: Google, clock=None, full: bool = False, time_left=None, l
         kind = KINDS.get(f.get("mimeType", ""), "other")
         try:
             text = g.text(f["id"], kind, limit=6000)
-        except GoogleError:
+        except Exception:  # noqa: BLE001 - an unreadable file (encrypted PDF, image) is listed without text
             text = ""
         try:
             comments = g.open_comments(f["id"])
-        except GoogleError:
+        except Exception:  # noqa: BLE001
             comments = 0
         ix.put_file("google", f, kind, text, comments)
         done, last = done + 1, f.get("modifiedTime", last)
+        if done % 10 == 0:  # save progress, so a run that is stopped resumes here
+            ix.set_sync(last, count=done)
     removed = 0
     if full:
         for gone in g.trashed_ids([i["id"] for i in ix.files()]):

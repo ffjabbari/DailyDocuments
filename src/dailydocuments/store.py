@@ -3,6 +3,7 @@ Keys: PK USER#fred, SK FILE#<provider>#<id>; SYNC#<provider> for the last sync; 
 """
 from __future__ import annotations
 import secrets
+from dailydocuments.redact import redact
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -29,6 +30,7 @@ class Index:
         return f"USER#{self.user}"
 
     def put_file(self, provider: str, f: dict, kind: str, text: str = "", comments: int = 0, link: str | None = None) -> dict:
+        text = redact(text or "", cells=kind in ("sheet", "excel"))
         old = self.get(provider, f["id"]) or {}
         item = {"PK": self.pk, "SK": f"FILE#{provider}#{f['id']}", "provider": provider, "id": f["id"], "kind": kind, "title": f.get("name", "")[:300],
                 "url": f.get("webViewLink", ""), "modified": f.get("modifiedTime", ""), "owner": ((f.get("owners") or [{}])[0]).get("displayName", ""),

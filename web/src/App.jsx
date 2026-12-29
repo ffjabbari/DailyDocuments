@@ -20,7 +20,9 @@ async function call(method, path, body) {
 function ago(iso) {
   if (!iso) return ''
   const d = new Date(iso)
-  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  const thisYear = d.getFullYear() === new Date().getFullYear()
+  return thisYear ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function Connect({ status }) {

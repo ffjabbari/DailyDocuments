@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>008 · Data model</title>
+<link rel="stylesheet" href="cards.css">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head><body>
+<nav class="topnav"><a class="back" href="index.html">← All cards</a><span class="title">008 · Data model</span></nav>
+<div class="hero"><div class="label">Card 008 · Design · Dec 29, 2026</div><h1>DailyDocuments: data model</h1>
+<p>What DailyDocuments keeps (links and a search index, never the files), how it is keyed, and the events in and out.</p></div>
+<div class="layout"><aside class="toc"><h4>On this page</h4>
+<a href="#choice">Where it lives</a><a href="#er">Entities</a><a href="#keys">Keys</a><a href="#events">Events out and in</a><a href="#delete">Disconnect and delete</a></aside>
+<main class="main">
+<div class="section" id="choice"><div class="sh"><h2>Where it lives</h2></div>
+<div class="card"><ul><li>The files stay in Google Drive (later OneDrive). DailyDocuments keeps an index: links, titles, a little text and a search vector.</li><li>DynamoDB on demand, one table, point-in-time recovery: nothing to pay while idle.</li><li>The Google refresh token is an encrypted SSM setting, written only by the sign-in callback.</li></ul></div>
+</div>
+
+<div class="section" id="er"><div class="sh"><h2>Entities</h2></div>
+<div class="diagram"><h4>What is stored</h4><div class="mermaid">
+%%{init: {'themeVariables': {'primaryColor':'#e8eef7','mainBkg':'#e8eef7','nodeBorder':'#0c2340','primaryTextColor':'#0c2340','lineColor':'#475569'}}}%%
+erDiagram
+    USER ||--o{ FILE : "indexes"
+    USER ||--|| CONNECTION : "has"
+    FILE ||--o{ LINK : "linked to"
+    USER ||--o{ INBOX_EVENT : "received"
+</div></div>
+<div class="card flush"><table>
+<tr><th>Entity</th><th>What it holds</th></tr>
+<tr><td><b>FILE</b></td><td>Provider (google, later microsoft), file ID, kind (doc, sheet, pdf, word, excel), title, URL, modified, owner, open comments from others, first 6,000 characters of text, embedding, linked note</td></tr>
+<tr><td><b>CONNECTION</b></td><td>Which account is connected and when it last synced; the refresh token itself is an encrypted setting, not in the table</td></tr>
+<tr><td><b>LINK</b></td><td>From a file to a note or (later) a calendar event: dailynotes:note:..., dailycalendar:event:...</td></tr>
+<tr><td><b>INBOX_EVENT</b></td><td>The ID of each event received, so each acts once (kept 7 days)</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="keys"><div class="sh"><h2>Keys</h2></div>
+<div class="card flush"><table>
+<tr><th>Item</th><th>PK</th><th>SK</th><th>Use</th></tr>
+<tr><td><b>File</b></td><td>USER#fred</td><td>FILE#google#&lt;file id&gt;</td><td>Read all for the list and search (one person's size)</td></tr>
+<tr><td><b>Sync state</b></td><td>USER#fred</td><td>SYNC#google</td><td>Last sync time</td></tr>
+<tr><td><b>OAuth state</b></td><td>STATE#&lt;random&gt;</td><td>META</td><td>Kept 10 minutes (TTL) to check the Google callback</td></tr>
+<tr><td><b>Inbox event</b></td><td>INBOX#&lt;event id&gt;</td><td>META</td><td>Conditional write: acts once; kept 7 days</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="events"><div class="sh"><h2>Events out and in</h2></div>
+<div class="card flush"><table>
+<tr><th>Event out</th><th>When</th><th>Carries</th><th>Used by</th></tr>
+<tr><td><b>document.created</b></td><td>A Doc or Sheet is created (template, draft, from a note)</td><td>file ID, title, URL, note ID</td><td>DailyNotes (adds the link), later DailyCalendar</td></tr>
+<tr><td><b>document.comment.assigned</b></td><td>Sync finds a new open comment from someone else</td><td>file ID, title, count</td><td>DailyNotes (a review to-do, 1b)</td></tr>
+</table></div>
+<div class="card flush"><table>
+<tr><th>Event in</th><th>From</th><th>Does</th></tr>
+<tr><td><b>note.promote.requested</b></td><td>DailyNotes → Document</td><td>A drafted Doc from the note, linked both ways (IU-03)</td></tr>
+<tr><td><b>note.agenda.item.added</b></td><td>DailyNotes label agenda</td><td>Kept for DailyCalendar's agendas (after DailyCalendar)</td></tr>
+</table></div>
+<div class="note">Events carry IDs, titles and links, never a document's text.</div>
+</div>
+
+<div class="section" id="delete"><div class="sh"><h2>Disconnect and delete</h2></div>
+<div class="card"><ul><li>Disconnect deletes the refresh token and the index; Google files are untouched.</li><li>A file deleted or trashed in Drive drops out of the list at the next sync.</li></ul></div>
+</div>
+
+</main></div>
+<script src="cards.js"></script>
+</body></html>

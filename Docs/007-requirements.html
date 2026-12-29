@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>007 · Requirements</title>
+<link rel="stylesheet" href="cards.css">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head><body>
+<nav class="topnav"><a class="back" href="index.html">← All cards</a><span class="title">007 · Requirements</span></nav>
+<div class="hero"><div class="label">Card 007 · Design · Dec 29, 2026</div><h1>DailyDocuments: requirements</h1>
+<p>Version 1 is a Finder and an assistant around Google Docs, Sheets and PDFs in Fred's own Drive: one list, search by meaning, create from a template or a note, export to PDF, ask and summarize, and changes proposed as comments or copies, never made silently.</p></div>
+<div class="layout"><aside class="toc"><h4>On this page</h4>
+<a href="#how">How to read this</a><a href="#fr">Functional requirements</a><a href="#nfr">Quality targets</a><a href="#build">Version 1 build choices</a><a href="#settings">Settings</a><a href="#accept">Done means</a></aside>
+<main class="main">
+<div class="section" id="how"><div class="sh"><h2>How to read this</h2></div>
+<div class="card"><ul><li>Fred writes in Google Docs and Sheets (and later Word and Excel). DailyDocuments does not have its own editor (Mode: Wrap, card 003).</li><li>Version 1 is built in two steps: 1a (Google: Docs, Sheets, PDFs) now, 1b (Microsoft: Word, Excel, OneDrive) next.</li><li>Each requirement traces to a use case (card 002) or an integration event (card 004).</li></ul></div>
+</div>
+
+<div class="section" id="fr"><div class="sh"><h2>Functional requirements</h2></div>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Requirement</th><th>Traces to</th><th>Priority</th></tr>
+<tr><td><b style="white-space:nowrap">FR-D01</b></td><td>Connect Fred's Google account once (OAuth, offline access); disconnect at any time</td><td>UC-D18</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D02</b></td><td>One list of Docs, Sheets, PDFs, Word and Excel files in Drive, newest first, filtered by type, kept fresh every hour and on Refresh</td><td>UC-D18, UC-D20</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D03</b></td><td>Search by meaning and by words across titles and text (PDF text included)</td><td>UC-D14</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D04</b></td><td>Open any file in Google's editor (on the iPhone, in the Google app)</td><td>UC-D01</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D05</b></td><td>Create a Doc or Sheet: blank, or from a template (proposal, agenda, minutes, status; budget and tracker sheets)</td><td>UC-D01, UC-D02, UC-D19</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D06</b></td><td>Draft a new Doc from an instruction, using Fred's notes and documents as sources, with the sources listed</td><td>UC-D11</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D07</b></td><td>A note sent from DailyNotes becomes a drafted Doc, linked both ways</td><td>IU-03</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D08</b></td><td>Summarize one file; ask a question about one file or all files, answered with citations</td><td>UC-D14</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D09</b></td><td>Change by instruction, proposed only: as a comment with the new wording, or as a copy with the change made</td><td>UC-D12</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D10</b></td><td>Export a Doc or Sheet as a PDF saved next to it in Drive</td><td>UC-D17</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D11</b></td><td>Morning task: files changed since yesterday and open comments from others</td><td>UC-D20, IU-10</td><td style="white-space:nowrap"><span class="pill lean">Must · 1a</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D12</b></td><td>Word, Excel and OneDrive through Microsoft Graph, in the same list</td><td>UC-D18, IU-16</td><td style="white-space:nowrap"><span class="pill lean">Must · 1b</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D13</b></td><td>Agenda and minutes created for calendar events and meetings</td><td>UC-D19, IU-11, IU-12</td><td style="white-space:nowrap"><span class="pill open">After DailyCalendar</span></td></tr>
+<tr><td><b style="white-space:nowrap">FR-D14</b></td><td>Fact check against sources; what changed since I last read it; edit by voice</td><td>UC-D13, UC-D15, UC-D16</td><td style="white-space:nowrap"><span class="pill open">Later</span></td></tr>
+</table></div>
+</div>
+
+<div class="section" id="nfr"><div class="sh"><h2>Quality targets</h2></div>
+<div class="card flush"><table>
+<tr><th>ID</th><th>Quality</th><th>Target</th></tr>
+<tr><td><b>NFR-D1</b></td><td>Privacy</td><td>Files stay in Google; AWS keeps titles, links, the first 6,000 characters for search, and a search vector</td></tr>
+<tr><td><b>NFR-D2</b></td><td>Access</td><td>Only behind the website's sign-in with MFA; the Google refresh token is an encrypted setting no person reads</td></tr>
+<tr><td><b>NFR-D3</b></td><td>Safety</td><td>The agent never edits or shares a file; it creates new files, comments and copies only</td></tr>
+<tr><td><b>NFR-D4</b></td><td>Cost</td><td>Nothing billed while idle beyond cents; under $1 a month at Fred's size</td></tr>
+<tr><td><b>NFR-D5</b></td><td>Speed</td><td>The list opens in under 2 seconds; a draft in under 20</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="build"><div class="sh"><h2>Version 1 build choices</h2></div>
+<div class="card flush"><table>
+<tr><th>Part</th><th>Version 1</th><th>Later, by a setting</th></tr>
+<tr><td><b>Editor</b></td><td>Google Docs and Sheets (Wrap)</td><td>Word and Excel in 1b; our own editor only if ever needed</td></tr>
+<tr><td><b>Google access</b></td><td>Drive, Docs and Sheets REST APIs with Fred's own OAuth app</td><td>Microsoft Graph in 1b</td></tr>
+<tr><td><b>Text of PDFs and Word files</b></td><td>Drive converts a temporary copy to a Doc, reads its text, deletes the copy</td><td>Textract if conversion is not good enough</td></tr>
+<tr><td><b>Search</b></td><td>Titan embeddings (512) in DynamoDB plus word match, as DailyNotes</td><td>S3 Vectors past a few thousand files</td></tr>
+<tr><td><b>Model</b></td><td>Nova Lite</td><td>Any Bedrock model, by setting</td></tr>
+<tr><td><b>Freshness</b></td><td>Hourly sync of changed files, and Refresh</td><td>Drive push notifications</td></tr>
+</table></div>
+</div>
+
+<div class="section" id="settings"><div class="sh"><h2>Settings</h2></div>
+<div class="card"><b>DailyDocuments settings (SSM Parameter Store)</b><pre class="code">/daily/dailydocuments/features/{draft,ask,propose,export}/enabled   true
+/daily/dailydocuments/agent/model                                  us.amazon.nova-lite-v1:0
+/daily/dailydocuments/agent/embed-model                            amazon.titan-embed-text-v2:0
+/daily/dailydocuments/google/client-id                             (Fred's OAuth app)
+/daily/dailydocuments/secret/google/client-secret                  (encrypted; Fred sets it with scripts/google-setup.py)
+/daily/dailydocuments/secret/google/refresh-token                  (encrypted; written when Fred connects)
+/daily/suite/integrations/IU-03/enabled                            true</pre></div>
+</div>
+
+<div class="section" id="accept"><div class="sh"><h2>Done means</h2></div>
+<div class="card"><ol><li>Fred connects Google once and sees his recent Docs, Sheets and PDFs in one list on the Mac and the iPhone.</li><li>Search finds a file by meaning, including a PDF's text.</li><li>New from template and Draft create real Google files that open in Google's editor.</li><li>→ Document in DailyNotes creates a drafted Doc and the note shows its link.</li><li>A proposed change appears as a comment or a copy; the original text is unchanged.</li><li>Export as PDF saves a PDF next to the original.</li><li>The morning run shows changed files and open comments.</li></ol></div>
+</div>
+
+</main></div>
+<script src="cards.js"></script>
+</body></html>

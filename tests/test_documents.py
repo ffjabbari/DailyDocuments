@@ -141,6 +141,14 @@ def test_a_sync_cut_short_resumes_oldest_first(world):
     assert sync(world["ix"], g, clock=lambda: MON)["indexed"] == 1
 
 
+def test_temporary_copies_are_never_listed(world):
+    world["fg"].files["tmp00000000x"] = F("tmp00000000x", "dailydocuments-temp-abc123")
+    sync(world["ix"], world["ctx"].google(), clock=lambda: MON)
+    assert "dailydocuments-temp-abc123" not in [f["title"] for f in world["ix"].files()]
+    listing = next(c for c in world["fg"].calls if c[0] == "GET" and "q=" in c[1])
+    assert "not+name+contains+%27dailydocuments-temp-%27" in listing[1]
+
+
 def test_full_sync_drops_trashed_files(world):
     g = world["ctx"].google()
     sync(world["ix"], g, clock=lambda: MON)

@@ -239,6 +239,8 @@ def sync(ix: Index, g: Google, clock=None, full: bool = False, time_left=None, l
     for f in files:
         if time_left and time_left() < 60_000:
             break
+        if f.get("name", "").startswith("dailydocuments-temp-"):
+            continue
         kind = KINDS.get(f.get("mimeType", ""), "other")
         try:
             text = g.text(f["id"], kind, limit=6000)

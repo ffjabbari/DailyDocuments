@@ -24,6 +24,7 @@ KINDS = {GDOC: "doc", GSHEET: "sheet", "application/pdf": "pdf",
          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "excel", "application/vnd.ms-excel": "excel"}
 # Files whose text Drive can't export directly: read through a temporary converted copy (deleted right after)
 CONVERT = {"pdf": GDOC, "word": GDOC, "excel": GSHEET}
+TEMP = "dailydocuments-temp-"  # name of those temporary copies; never listed
 
 
 class GoogleError(RuntimeError):
@@ -89,7 +90,7 @@ class Google:
     def changed(self, since: str | None, limit: int = 200) -> list[dict]:
         """Docs, Sheets, PDFs, Word and Excel files changed since an RFC 3339 time (all recent ones if None), newest first."""
         types = " or ".join(f"mimeType='{m}'" for m in KINDS)
-        q = f"trashed=false and ({types})" + (f" and modifiedTime > '{since}'" if since else "")
+        q = f"trashed=false and not name contains '{TEMP}' and ({types})" + (f" and modifiedTime > '{since}'" if since else "")
         out, page = [], None
         while len(out) < limit:
             params = {"q": q, "orderBy": "modifiedTime desc", "pageSize": "100", "spaces": "drive",
@@ -121,11 +122,14 @@ class Google:
             return redact(self.req("GET", f"{DRIVE}/files/{file_id}/export?mimeType=text/csv", raw=True).decode(errors="replace")[:limit], cells=True)
         if kind not in CONVERT:
             return ""
-        tmp = self.req("POST", f"{DRIVE}/files/{file_id}/copy?fields=id", {"name": f"dailydocuments-temp-{secrets.token_hex(3)}", "mimeType": CONVERT[kind]})
+        tmp = self.req("POST", f"{DRIVE}/files/{file_id}/copy?fields=id", {"name": f"{TEMP}{secrets.token_hex(3)}", "mimeType": CONVERT[kind]})
         try:
             return self.text(tmp["id"], "doc" if CONVERT[kind] == GDOC else "sheet", limit)
         finally:
-            self.req("DELETE", f"{DRIVE}/files/{tmp['id']}", raw=True)
+            try:
+                self.req("DELETE", f"{DRIVE}/files/{tmp['id']}", raw=True)
+            except GoogleError:  # if Google is slow, put it in the Trash instead (it empties itself after 30 days)
+                self.req("PATCH", f"{DRIVE}/files/{tmp['id']}", {"trashed": True})
 
     def open_comments(self, file_id: str) -> int:
         """Unresolved comments by someone else that Fred has not answered."""

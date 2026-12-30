@@ -327,3 +327,22 @@ def test_a_file_that_times_out_does_not_stop_the_listing(world):
     out = sync(world["ix"], g, clock=lambda: MON)
     assert out["complete"] and out["indexed"] == 3 and world["ix"].last_sync() == "2026-12-28T15:00:00Z"
     assert google.http("GET", "https://10.255.255.1/", timeout=1)[0] == 599
+
+
+def test_calendar_asks_for_an_agenda_and_gets_it_attached(world):
+    world["ctx"].model = lambda p: "# Agenda: Moodle demo\n## Topics\n- Jan 5 plan"
+    real = world["fg"].__call__
+    seen = []
+    def cal(method, url, headers=None, body=None, timeout=25):
+        if "/calendar/v3/" in url:
+            seen.append((method, url, json.loads(body) if body else None))
+            return 200, b'{"attachments": [{"fileId": "old", "fileUrl": "https://docs/old", "title": "Old"}]}'
+        return real(method, url, headers, body, timeout)
+    world["ctx"].google_fn = lambda: google.Google("cid", "csecret", "rt", call=cal)
+    ev = {"detail-type": "calendar.agenda.requested", "detail": {"id": "a1", "data": {"calendar_id": "primary", "event_id": "ev1", "title": "Moodle demo",
+                                                                                      "start": "2027-01-05T10:00:00-06:00", "people": ["Alex"]}}}
+    assert handle_inbox(ev, world["ctx"], {}.get) == "created agenda"
+    patch = next(s for s in seen if s[0] == "PATCH")
+    assert "supportsAttachments=true" in patch[1] and "sendUpdates=none" in patch[1]
+    assert [a["title"] for a in patch[2]["attachments"]] == ["Old", "Agenda: Moodle demo"]
+    assert handle_inbox(ev, world["ctx"], {}.get) == "duplicate"

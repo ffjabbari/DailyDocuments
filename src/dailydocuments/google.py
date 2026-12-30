@@ -16,7 +16,8 @@ DRIVE = "https://www.googleapis.com/drive/v3"
 UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
 DOCS = "https://docs.googleapis.com/v1/documents"
 SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
-SCOPES = "https://www.googleapis.com/auth/drive openid email"
+# One Google connection for the suite: Drive (DailyDocuments) and Calendar (DailyCalendar)
+SCOPES = "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar openid email"
 GDOC, GSHEET = "application/vnd.google-apps.document", "application/vnd.google-apps.spreadsheet"
 KINDS = {GDOC: "doc", GSHEET: "sheet", "application/pdf": "pdf",
          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "word", "application/msword": "word",
@@ -177,6 +178,13 @@ class Google:
         r = self.req("POST", f"{DOCS}/{c['id']}:batchUpdate", {"requests": [{"replaceAllText": {"containsText": {"text": old, "matchCase": True}, "replaceText": new}}]})
         changed = sum(x.get("replaceAllText", {}).get("occurrencesChanged", 0) for x in r.get("replies", []))
         return {**c, "changed": changed}
+
+    def attach_to_event(self, calendar_id: str, event_id: str, f: dict) -> None:
+        """Add a Drive file to a calendar event's attachments (the agenda DailyCalendar asked for)."""
+        base = f"https://www.googleapis.com/calendar/v3/calendars/{urllib.parse.quote(calendar_id, safe='')}/events/{urllib.parse.quote(event_id, safe='')}"
+        ev = self.req("GET", f"{base}?fields=attachments")
+        att = [a for a in ev.get("attachments", []) if a.get("fileId") != f["id"]] + [{"fileUrl": f["webViewLink"], "title": f.get("name", "Agenda"), "fileId": f["id"]}]
+        self.req("PATCH", f"{base}?supportsAttachments=true&sendUpdates=none", {"attachments": att[:25]})
 
     def export_pdf(self, file_id: str, title: str, parents: list[str] | None) -> dict:
         pdf = self.req("GET", f"{DRIVE}/files/{file_id}/export?mimeType=application/pdf", raw=True)

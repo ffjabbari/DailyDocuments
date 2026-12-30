@@ -269,6 +269,15 @@ def handle_inbox(ev: dict, ctx: Ctx, get_note) -> str:
     event_id = detail.get("id") or ev.get("id")
     if not event_id:
         return "ignored: no id"
+    if ev.get("detail-type") == "calendar.agenda.requested":  # IU-11/IU-20: DailyCalendar's Make agenda
+        if ctx.index.seen_event(event_id):
+            return "duplicate"
+        d = detail.get("data") or {}
+        people = ", ".join(d.get("people") or []) or "the attendees"
+        out = draft_doc(ctx, f"An agenda for the meeting \"{d.get('title', 'meeting')}\" on {str(d.get('start', ''))[:16].replace('T', ' ')} with {people}. "
+                             "Use the agenda shape: attendees, goals, topics, decisions needed; add open items from the sources.")
+        ctx.google().attach_to_event(str(d.get("calendar_id", "primary")), str(d.get("event_id", "")), {"id": out["id"], "webViewLink": out["url"], "name": out["title"]})
+        return "created agenda"
     if ev.get("detail-type") != "note.promote.requested":
         return "ignored"
     if str((ctx.settings or {}).get("IU-03/enabled", "true")) != "true":

@@ -177,7 +177,7 @@ export default function App() {
   return (
     <>
       <nav className="topnav"><a href="/">← FFJ Consulting</a><span className="title">DailyDocuments</span>
-        <span><a href="/docs2/dailynotes/">DailyNotes</a> · <a href="/docs2/dailytasks/">Daily Tasks</a></span></nav>
+        <span><a href="/docs2/dailycalendar/">DailyCalendar</a> · <a href="/docs2/dailynotes/">DailyNotes</a> · <a href="/docs2/dailytasks/">Daily Tasks</a></span></nav>
       <main className="wrap">
         {error === 'signin' ? <div className="error">Your sign-in has expired. <a href="/docs2/dailydocuments/">Sign in again</a>.</div>
           : error && <div className="error">{error} <button className="link" onClick={() => setError('')}>dismiss</button></div>}

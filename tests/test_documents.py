@@ -354,3 +354,13 @@ def test_calendar_asks_for_an_agenda_and_gets_it_attached(world):
     assert "supportsAttachments=true" in patch[1] and "sendUpdates=none" in patch[1]
     assert [a["title"] for a in patch[2]["attachments"]] == ["Old", "Agenda: Moodle demo"]
     assert handle_inbox(ev, world["ctx"], {}.get) == "duplicate"
+
+
+def test_a_note_is_copied_into_a_google_doc_linked_both_ways(world):
+    note = {"id": "n000000000009", "title": "Acme call", "body": "Acme call\nThey want teachers by department\n- with course counts"}
+    ev = {"detail-type": "note.copy.requested", "detail": {"id": "c1", "data": {"note_id": note["id"]}}}
+    assert handle_inbox(ev, world["ctx"], {note["id"]: note}.get) == "created document copy"
+    text = json.loads(next(c[2] for c in world["fg"].calls if ":batchUpdate" in c[1]))["requests"][0]["insertText"]["text"]
+    assert text.startswith("Acme call\nThey want teachers by department\nwith course counts\n") and text.rstrip().endswith("#note-n000000000009")
+    assert world["events"][-1]["type"] == "document.created" and world["events"][-1]["data"]["note_id"] == note["id"] and world["events"][-1]["data"]["how"] == "copy"
+    assert handle_inbox(ev, world["ctx"], {note["id"]: note}.get) == "duplicate"

@@ -271,6 +271,23 @@ def handle_inbox(ev: dict, ctx: Ctx, get_note) -> str:
     event_id = detail.get("id") or ev.get("id")
     if not event_id:
         return "ignored: no id"
+    if ev.get("detail-type") == "note.copy.requested":  # Fred's ":doc" in ClientRequest: the same content as the note, linked both ways
+        if ctx.index.seen_event(event_id):
+            return "duplicate"
+        note = get_note((detail.get("data") or {}).get("note_id", ""))
+        if not note or note.get("deleted_at"):
+            return "ignored: note not found"
+        title = str(note.get("title") or "Note")[:200]
+        body = str(note.get("body") or "").strip()
+        if body.splitlines()[:1] == [title]:
+            body = "\n".join(body.splitlines()[1:]).strip()
+        link = f"{SITE}/docs2/dailynotes/#note-{note['id']}"
+        content = f"# {title}\n{body}\n\nFrom DailyNotes: {link}"
+        g = ctx.google()
+        f = g.create("doc", title)
+        g.write_doc(f["id"], content)
+        made(ctx, f, "doc", content, note["id"], how="copy")  # document.created carries the note ID: DailyNotes adds the Document link
+        return "created document copy"
     if ev.get("detail-type") == "calendar.agenda.requested":  # IU-11/IU-20: DailyCalendar's Make agenda
         if ctx.index.seen_event(event_id):
             return "duplicate"

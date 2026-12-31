@@ -201,7 +201,7 @@ resource "aws_scheduler_schedule" "sync" {
 resource "aws_cloudwatch_event_rule" "inbox" {
   name           = "dailydocuments-inbox"
   event_bus_name = var.suite_bus_name
-  event_pattern  = jsonencode({ "detail-type" = ["note.promote.requested", "calendar.agenda.requested"], source = ["dailynotes", "dailycalendar"] })
+  event_pattern  = jsonencode({ "detail-type" = ["note.promote.requested", "calendar.agenda.requested", "note.copy.requested"], source = ["dailynotes", "dailycalendar"] })
   tags           = { "costaware:component" = "inbox" }
 }
 resource "aws_cloudwatch_event_target" "inbox" {
